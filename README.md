@@ -4,6 +4,26 @@ When a GitHub Actions run fails on a pull request, this bot comments the 20 log 
 
 A small trained model scores every line of the log. If a Gemini key is set, Gemini reads about 200 lines (the last 100 plus the model's best picks), finds the failure and explains it. Without a key, or if Gemini fails, the bot shows the trained model's lines and sends nothing to Google.
 
+## Example
+
+From [a pull request in this repository](https://github.com/CodedByAd1/ci-triage-bot/pull/1) that breaks a test on purpose. The bot picked these lines out of 261:
+
+> **Likely cause:** AssertionError in tests/test_core.py where test_view_stays_inside_the_log failed because view(99, 100) returned range(94, 100) instead of the expected range(80, 100).
+>
+> **Try first:** Check the view function implementation in the codebase to ensure it correctly bounds ranges near the end of the log.
+>
+> ```text
+> 197 | ________________________ test_view_stays_inside_the_log ________________________
+> 198 | 
+> 199 |     def test_view_stays_inside_the_log():
+> 200 |         assert view(0, 100) == range(20)
+> 201 |         assert view(50, 100) == range(45, 65)
+> 202 | >       assert view(99, 100) == range(80, 100)
+> 203 | E       assert range(94, 100) == range(80, 100)
+> ```
+
+Shortened here: the comment shows 20 lines. This is one demo; accuracy is measured below.
+
 ## Results
 
 Measured on [LogChunks](https://zenodo.org/records/3632351): 797 failed Travis CI logs from 80 repositories, where a person marked the lines that explain each failure. Test repositories were never used for training or tuning.
