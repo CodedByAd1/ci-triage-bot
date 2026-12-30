@@ -23,7 +23,7 @@ def window(scores, budget: int = BUDGET) -> range:
 
 def view(line: int, n: int) -> range:
     """20 lines around `line`: what a person sees after jumping to it."""
-    start = min(max(0, line - 5), max(0, n - BUDGET))
+    start = max(0, line - 5)
     return range(start, min(start + BUDGET, n))
 
 
