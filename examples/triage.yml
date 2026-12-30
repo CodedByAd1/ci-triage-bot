@@ -1,0 +1,19 @@
+# Copy to .github/workflows/triage.yml in the repo you want triaged.
+name: triage
+on:
+  workflow_run:
+    workflows: [tests] # the names of the workflows to watch
+    types: [completed]
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+jobs:
+  triage:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      # Never check out the pull request's code here: this job has a write token.
+      - uses: CodedByAd1/ci-triage-bot@main
+        with:
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }} # optional

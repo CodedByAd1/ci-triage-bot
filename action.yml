@@ -1,0 +1,23 @@
+name: CI failure triage
+description: Finds the log lines that explain a failed run and comments them on the pull request.
+inputs:
+  run-id:
+    description: The failed workflow run to triage.
+    default: ${{ github.event.workflow_run.id }}
+  github-token:
+    description: Needs actions read and pull-requests write.
+    default: ${{ github.token }}
+  gemini-api-key:
+    description: Optional. Adds a written cause and suggestion; sends log lines to Google.
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v10.4.2
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      run: uv run --frozen --no-dev python -m ci_triage.bot
+      env:
+        RUN_ID: ${{ inputs.run-id }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        GEMINI_API_KEY: ${{ inputs.gemini-api-key }}

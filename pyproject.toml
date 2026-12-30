@@ -1,0 +1,29 @@
+[project]
+name = "ci-triage"
+version = "0.1.0"
+description = "Finds the lines that explain a failed CI run"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.6.0",
+    "scikit-learn>=1.10.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+train = [  # NVIDIA GPU
+    "torch>=2.11.0",
+    "transformers>=5.27.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
