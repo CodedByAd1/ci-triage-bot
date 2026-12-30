@@ -7,6 +7,9 @@ permissions:
   actions: read
   contents: read
   pull-requests: write
+# A push and its pull request can fail together; take turns so they share one comment.
+concurrency:
+  group: triage-${{ github.event.workflow_run.head_sha }}
 jobs:
   triage:
     if: github.event.workflow_run.conclusion == 'failure'
