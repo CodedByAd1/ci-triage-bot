@@ -34,9 +34,12 @@ Measured on [LogChunks](https://zenodo.org/records/3632351): 797 failed Travis C
 |---|---|---|---|
 | Trained model alone | 61% (45–76) | 44% (30–57) | 0 |
 | Gemini on the last 500 lines | 82% (70–92) | 65% (52–78) | 15,149 |
+| Gemini on the last 200 lines | 74% (59–88) | 63% (48–78) | 6,757 |
 | **Trained model + Gemini (this bot)** | **84% (72–95)** | **65% (51–79)** | **6,368** |
 
-The bot beats the trained model alone by 23 points (7–39). It is level with giving Gemini 500 lines (+2, −8 to 12) and uses 58% fewer tokens.
+The bot beats the trained model alone by 23 points (7–39). It is level with giving Gemini the last 500 lines (+2, −8 to 12) and uses 58% fewer tokens.
+
+Most of that saving comes from sending fewer lines: the last 200 alone save 55%, but lose 8 points (1–17). Letting the trained model pick about 200 lines instead shows the failure 10 points more often than the last 200 (3–20). First-guess accuracy is about the same for all three Gemini rows.
 
 **Trained model against what people do by hand**, on all 298 test logs:
 

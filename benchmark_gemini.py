@@ -14,7 +14,7 @@ from ci_triage.metrics import around_top, evaluate
 from ci_triage.model import excerpt
 from evaluate import is_test, summarise
 
-TAIL = 500
+TAILS = {"gemini_tail": 500, "gemini_tail_200": 200}  # last lines sent; 200 matches the size of the bot's excerpt
 CACHE = Path("data/cache/gemini_final.jsonl")
 
 
@@ -41,7 +41,7 @@ def main():
         key = (gemini.MODEL, way, example.id)
         if key not in done:
             n = len(example.lines)
-            seen = range(max(0, n - TAIL), n) if way == "gemini_tail" else excerpt(ours[example.id])
+            seen = range(max(0, n - TAILS[way]), n) if way in TAILS else excerpt(ours[example.id])
             time.sleep(5)  # stay under the free per-minute token quota
             answer, usage = gemini.diagnose(example.lines, seen)
             done[key] = dict(model=gemini.MODEL, way=way, id=example.id, first=answer["first_line"], stop=answer["last_line"] + 1, cause=answer["cause"], visible=answer["cause_visible"], tokens=usage["promptTokenCount"])
@@ -52,13 +52,13 @@ def main():
     results, repos = {"model": gemini.MODEL, "logs": len(sample)}, [e.repo for e in sample]
     rows = [evaluate(ours[e.id], around_top(ours[e.id]), e.gold) for e in sample]
     results["trained"] = summarise(rows, repos)
-    for way in ("gemini_tail", "gemini_hybrid"):
+    for way in (*TAILS, "gemini_hybrid"):
         with ThreadPoolExecutor(1) as pool:
             answers = list(pool.map(ask, [(e, way) for e in sample]))
         guesses = [as_scores(range(a["first"], a["stop"]), len(e.lines)) for a, e in zip(answers, sample)]
         results[way] = summarise([evaluate(g, around_top(g), e.gold) for g, e in zip(guesses, sample)], repos)
         results[way]["mean_input_tokens"] = round(np.mean([a["tokens"] for a in answers]))
-    for name in ("trained", "gemini_tail", "gemini_hybrid"):
+    for name in ("trained", *TAILS, "gemini_hybrid"):
         print(name, results[name])
     if args.final:
         Path("results/gemini.json").write_text(json.dumps(results, indent=2))
